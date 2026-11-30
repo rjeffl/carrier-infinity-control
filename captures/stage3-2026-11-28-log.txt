@@ -1,0 +1,196 @@
+INFO ESPHome 2026.11.1
+INFO Loaded validated config cache for carrier-infinity.yaml, skipping validation.
+INFO Starting log output from <ip> using esphome API
+INFO Successfully resolved carrier-infinity @ <ip> in 0.000s
+INFO Successfully connected to carrier-infinity @ <ip> in 0.280s
+INFO Successful handshake with carrier-infinity @ <ip> in 0.153s
+[17:47:31.999][I][app:163]: ESPHome version 2026.11.1 compiled on 2026-11-28 17:41:01 -0500
+[17:47:31.999][I][app:170]: ESP32 Chip: ESP32-S3 rev0.2, 2 core(s)
+[17:47:31.999][W][app:188]: Set flash_chip: generic under esp32 > framework > advanced to save IRAM
+[17:47:31.999][C][logger:329]: Logger:
+[17:47:31.999][C][logger:329]:   Max Level: DEBUG
+[17:47:31.999][C][logger:329]:   Initial Level: DEBUG
+[17:47:32.004][C][logger:336]:   Log Baud Rate: 0
+[17:47:32.004][C][logger:336]:   Hardware UART: USB_SERIAL_JTAG
+[17:47:32.004][C][logger:345]:   Task Log Buffer Size: 768 bytes
+[17:47:32.041][C][uart:353]: UART Bus 0:
+[17:47:32.048][C][uart:137]:   TX Pin: GPIO17
+[17:47:32.048][C][uart:137]:   RX Pin: GPIO18
+[17:47:32.048][C][uart:137]:   Flow Control Pin: GPIO21
+[17:47:32.058][C][uart:358]:   RX Buffer Size: 4096
+[17:47:32.058][C][uart:358]:   RX Full Threshold: 37
+[17:47:32.058][C][uart:358]:   RX Timeout: 2
+[17:47:32.063][C][uart:370]:   Baud Rate: 38400 baud
+[17:47:32.063][C][uart:370]:   Data Bits: 8
+[17:47:32.063][C][uart:370]:   Parity: NONE
+[17:47:32.063][C][uart:370]:   Stop bits: 1
+[17:47:32.063][C][uart:370]:   Clock Source: APB
+[17:47:32.063][C][uart:370]:   Wake on data RX: ENABLED
+[17:47:32.072][C][psram:015]: PSRAM:
+[17:47:32.074][C][psram:018]:   Available: YES
+[17:47:32.079][C][psram:020]:   Size: 8192 KB
+[17:47:32.093][C][homeassistant.time:009]: Home Assistant Time
+[17:47:32.096][C][time:049]: Timezone: UTC-5:00 (DST UTC-4:00)
+[17:47:32.096][C][time:055]: Current time: 1969-12-31 21:29:33
+[17:47:32.171][C][network:050]: Network:
+[17:47:32.171][C][network:050]:   TCP send buffer: 5760 bytes
+[17:47:32.187][C][captive_portal:134]: Captive Portal:
+[17:47:32.207][C][wifi:1771]: WiFi:
+[17:47:32.207][C][wifi:1771]:   Local MAC: XX:XX:XX:XX:XX:XX
+[17:47:32.207][C][wifi:1771]:   Connected: YES
+[17:47:32.213][C][wifi:1461]:   IP Address: <ip>
+[17:47:32.213][C][wifi:1472]:   SSID: '<ssid>'
+[17:47:32.213][C][wifi:1472]:   BSSID: XX:XX:XX:XX:XX:XX
+[17:47:32.213][C][wifi:1472]:   Hostname: 'carrier-infinity'
+[17:47:32.213][C][wifi:1472]:   Signal strength: -69 dB ▂▄▆█
+[17:47:32.213][C][wifi:1472]:   Channel: 1
+[17:47:32.213][C][wifi:1472]:   Subnet: 255.255.255.0
+[17:47:32.213][C][wifi:1472]:   Gateway: <ip>
+[17:47:32.213][C][wifi:1472]:   DNS1: <ip>
+[17:47:32.213][C][wifi:1472]:   DNS2: 0.0.0.0
+[17:47:32.230][C][esphome.ota:132]: Over-The-Air updates:
+[17:47:32.230][C][esphome.ota:132]:   Address: carrier-infinity.local:3232
+[17:47:32.230][C][esphome.ota:132]:   Version: 2
+[17:47:32.230][C][esphome.ota:132]:   Encryption: offered, plaintext accepted
+[17:47:32.248][C][safe_mode:058]: Safe Mode:
+[17:47:32.248][C][safe_mode:058]:   Successful after: 60s
+[17:47:32.248][C][safe_mode:058]:   Invoke after: 10 attempts
+[17:47:32.248][C][safe_mode:058]:   Duration: 300s
+[17:47:32.253][C][safe_mode:075]:   Bootloader rollback: supported
+[17:47:32.268][C][web_server.ota:243]: Web Server OTA
+[17:47:32.296][C][api:374]: Server:
+[17:47:32.296][C][api:374]:   Address: carrier-infinity.local:6053
+[17:47:32.296][C][api:374]:   Listen backlog: 4
+[17:47:32.296][C][api:374]:   Max connections: 5
+[17:47:32.301][C][api:381]:   Noise encryption: YES
+[17:47:32.307][C][uart_tcp_server:223]: UART TCP Server 'ascii_uart':
+[17:47:32.310][C][uart_tcp_server:224]:   Version: uart-link 2026.9.0
+[17:47:32.311][C][uart_tcp_server:225]:   Port: 23
+[17:47:32.314][C][uart_tcp_server:226]:   Max clients: 4
+[17:47:32.314][C][uart_tcp_server:227]:   Client mode: fanout
+[17:47:32.314][C][uart_tcp_server:228]:   RX buffer: 4096 bytes (ring capacity: 4096)
+[17:47:32.314][C][uart_tcp_server:231]:   TX buffer: 16384 bytes/client
+[17:47:32.338][C][uart_tcp_server:235]:   Idle timeout: 300000ms (silence in either direction)
+[17:47:32.338][C][uart_tcp_server:241]:   Active clients: 0
+[17:47:32.338][C][uart_tcp_server:242]:   Lifetime: accepted=0 rejected=0 tx_dropped=0
+[17:47:32.338][C][uart_tcp_server:223]: UART TCP Server 'jsonl_uart':
+[17:47:32.339][C][uart_tcp_server:224]:   Version: uart-link 2026.9.0
+[17:47:32.339][C][uart_tcp_server:225]:   Port: 2373
+[17:47:32.339][C][uart_tcp_server:226]:   Max clients: 4
+[17:47:32.339][C][uart_tcp_server:227]:   Client mode: fanout
+[17:47:32.342][C][uart_tcp_server:228]:   RX buffer: 1024 bytes (ring capacity: 1024)
+[17:47:32.342][C][uart_tcp_server:231]:   TX buffer: 2048 bytes/client
+[17:47:32.342][C][uart_tcp_server:235]:   Idle timeout: 300000ms (silence in either direction)
+[17:47:32.342][C][uart_tcp_server:241]:   Active clients: 0
+[17:47:32.349][C][uart_tcp_server:242]:   Lifetime: accepted=0 rejected=0 tx_dropped=0
+[17:47:32.362][C][wifi_signal.sensor:017]: WiFi Signal 'WiFi Signal'
+[17:47:32.362][C][wifi_signal.sensor:017]:   State Class: 'measurement'
+[17:47:32.362][C][wifi_signal.sensor:017]:   Unit of Measurement: 'dBm'
+[17:47:32.362][C][wifi_signal.sensor:017]:   Accuracy Decimals: 0
+[17:47:32.368][C][wifi_signal.sensor:207]:   Device Class: 'signal_strength'
+[17:47:32.378][C][mdns:336]: mDNS:
+[17:47:32.378][C][mdns:336]:   Hostname: carrier-infinity
+[17:47:33.771][S][sensor]: 'ODU Outdoor Temp' >> 11.9 °C
+[17:47:33.771][S][sensor]: 'ODU Coil Temp' >> 11.4 °C
+[17:47:33.975][S][text_sensor]: 'IDU Manufacture Date' >> 'June 2004'
+[17:47:33.976][S][text_sensor]: 'ODU Manufacture Date' >> 'June 2004'
+[17:47:34.897][D][InfinitESP:1097]: ODU 3E02 write seen (stage cmd, not stored): 00
+[17:47:34.946][S][sensor]: 'ODU Stage' >> 0.0 
+[17:47:35.486][I][InfinitESP:280]: STATS rx_bytes=9642 tx_bytes=169 rx_frames=495 tx_frames=13 crc_fail=8 crc_ok=98.41% stale=1 ingress_drop=107 resync=8 uart_hwm=37 overflow_evts=0 reply_exp=0 reply_got=0 reply_timeout=0 poll_pending=0 poll_drop=0 tx_flush_max=3ms loop_max=6ms inter_frame=7..1426ms
+[17:47:36.634][D][InfinitESP:1810]: Polling thermostat 3B05 for metric-units (as 93)
+[17:47:37.727][D][InfinitESP:905]: IDU 0306: blower_rpm=580
+[17:47:37.727][S][text_sensor]: 'IDU Manufacture Date' >> 'July 2004'
+[17:47:37.728][S][sensor]: 'Blower RPM' >> 580.0 RPM
+[17:47:37.765][D][InfinitESP:910]: IDU 0316: airflow_cfm=525 elec_heat=0
+[17:47:37.872][S][sensor]: 'Airflow CFM' >> 525.0 ft³/min
+[17:47:37.873][S][sensor]: 'IDU Static Pressure' >> 0.000 inH₂O
+[17:47:37.873][S][sensor]: 'IDU Heat Stage' >> 0.0 
+[17:47:39.992][S][sensor]: 'ODU Outdoor Temp' >> 11.9 °C
+[17:47:39.993][S][sensor]: 'ODU Coil Temp' >> 11.4 °C
+[17:47:40.160][S][text_sensor]: 'IDU Manufacture Date' >> 'June 2004'
+[17:47:40.160][S][text_sensor]: 'ODU Manufacture Date' >> 'June 2004'
+[17:47:40.529][I][InfinitESP:280]: STATS rx_bytes=10387 tx_bytes=182 rx_frames=530 tx_frames=14 crc_fail=8 crc_ok=98.51% stale=1 ingress_drop=116 resync=8 uart_hwm=37 overflow_evts=0 reply_exp=0 reply_got=0 reply_timeout=0 poll_pending=0 poll_drop=0 tx_flush_max=3ms loop_max=6ms inter_frame=6..933ms
+[17:47:41.081][D][InfinitESP:1097]: ODU 3E02 write seen (stage cmd, not stored): 00
+[17:47:41.191][S][sensor]: 'ODU Stage' >> 0.0 
+[17:47:41.647][D][InfinitESP:1810]: Polling thermostat 3B05 for metric-units (as 93)
+[17:47:44.010][D][InfinitESP:905]: IDU 0306: blower_rpm=535
+[17:47:44.011][S][text_sensor]: 'IDU Manufacture Date' >> 'July 2004'
+[17:47:44.011][S][sensor]: 'Blower RPM' >> 535.0 RPM
+[17:47:44.089][D][InfinitESP:910]: IDU 0316: airflow_cfm=525 elec_heat=0
+[17:47:44.187][S][sensor]: 'Airflow CFM' >> 525.0 ft³/min
+[17:47:44.187][S][sensor]: 'IDU Static Pressure' >> 0.000 inH₂O
+[17:47:44.187][S][sensor]: 'IDU Heat Stage' >> 0.0 
+[17:47:45.459][I][InfinitESP:280]: STATS rx_bytes=11165 tx_bytes=195 rx_frames=571 tx_frames=15 crc_fail=8 crc_ok=98.62% stale=1 ingress_drop=128 resync=8 uart_hwm=37 overflow_evts=0 reply_exp=0 reply_got=0 reply_timeout=0 poll_pending=0 poll_drop=0 tx_flush_max=3ms loop_max=6ms inter_frame=9..1981ms
+[17:47:46.251][S][sensor]: 'ODU Outdoor Temp' >> 11.9 °C
+[17:47:46.251][S][sensor]: 'ODU Coil Temp' >> 11.4 °C
+[17:47:46.440][S][text_sensor]: 'IDU Manufacture Date' >> 'June 2004'
+[17:47:46.440][S][text_sensor]: 'ODU Manufacture Date' >> 'June 2004'
+[17:47:46.662][D][InfinitESP:1810]: Polling thermostat 3B05 for metric-units (as 93)
+[17:47:47.332][D][InfinitESP:1097]: ODU 3E02 write seen (stage cmd, not stored): 00
+[17:47:47.438][S][sensor]: 'ODU Stage' >> 0.0 
+[17:47:50.161][W][InfinitESP:653]: CRC FAIL seq=606 (133 bytes): [20 01 40 01 7B 00 00 06 00 01 04 56 41 52 49 41 42 4C 45 20 53 50 45 45 44 20 46 55 52 4E 41 43 45 20 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 43 45 53 52 31 ...]
+[17:47:50.167][D][InfinitESP:668]: resync: dropping 117 leading byte(s) (#9)
+[17:47:50.272][D][InfinitESP:905]: IDU 0306: blower_rpm=535
+[17:47:50.337][S][text_sensor]: 'IDU Manufacture Date' >> 'July 2004'
+[17:47:50.337][S][sensor]: 'Blower RPM' >> 535.0 RPM
+[17:47:50.395][D][InfinitESP:910]: IDU 0316: airflow_cfm=525 elec_heat=0
+[17:47:50.461][I][InfinitESP:280]: STATS rx_bytes=11979 tx_bytes=208 rx_frames=606 tx_frames=16 crc_fail=9 crc_ok=98.54% stale=1 ingress_drop=133 resync=9 uart_hwm=37 overflow_evts=0 reply_exp=0 reply_got=0 reply_timeout=0 poll_pending=0 poll_drop=0 tx_flush_max=3ms loop_max=7ms inter_frame=1..1977ms
+[17:47:50.494][S][sensor]: 'Airflow CFM' >> 525.0 ft³/min
+[17:47:50.494][S][sensor]: 'IDU Static Pressure' >> 0.000 inH₂O
+[17:47:50.494][S][sensor]: 'IDU Heat Stage' >> 0.0 
+[17:47:51.270][W][InfinitESP:653]: CRC FAIL seq=617 (42 bytes): [20 01 40 01 20 00 00 06 FC 40 01 20 01 03 00 00 0B 00 04 02 EE 2C 40 01 20 01 03 00 00 0B 00 04 02 EE 2C 20 01 40 01 20 00 00 ]
+[17:47:51.275][D][InfinitESP:668]: resync: dropping 9 leading byte(s) (#10)
+[17:47:51.727][D][InfinitESP:1810]: Polling thermostat 3B05 for metric-units (as 93)
+[17:47:52.453][S][sensor]: 'ODU Outdoor Temp' >> 11.9 °C
+[17:47:52.454][S][sensor]: 'ODU Coil Temp' >> 11.4 °C
+[17:47:52.603][S][text_sensor]: 'IDU Manufacture Date' >> 'June 2004'
+[17:47:52.604][S][text_sensor]: 'ODU Manufacture Date' >> 'June 2004'
+[17:47:53.531][D][InfinitESP:1097]: ODU 3E02 write seen (stage cmd, not stored): 00
+[17:47:53.653][S][sensor]: 'ODU Stage' >> 0.0 
+[17:47:55.520][I][InfinitESP:280]: STATS rx_bytes=12627 tx_bytes=221 rx_frames=645 tx_frames=17 crc_fail=10 crc_ok=98.47% stale=1 ingress_drop=140 resync=10 uart_hwm=37 overflow_evts=0 reply_exp=0 reply_got=0 reply_timeout=0 poll_pending=0 poll_drop=0 tx_flush_max=3ms loop_max=6ms inter_frame=0..1041ms
+[17:47:56.349][D][InfinitESP:905]: IDU 0306: blower_rpm=533
+[17:47:56.402][S][text_sensor]: 'IDU Manufacture Date' >> 'July 2004'
+[17:47:56.402][S][sensor]: 'Blower RPM' >> 533.0 RPM
+[17:47:56.471][D][InfinitESP:910]: IDU 0316: airflow_cfm=525 elec_heat=0
+[17:47:56.585][S][sensor]: 'Airflow CFM' >> 525.0 ft³/min
+[17:47:56.585][S][sensor]: 'IDU Static Pressure' >> 0.000 inH₂O
+[17:47:56.585][S][sensor]: 'IDU Heat Stage' >> 0.0 
+[17:47:56.737][D][InfinitESP:1810]: Polling thermostat 3B05 for metric-units (as 93)
+[17:47:58.692][S][sensor]: 'ODU Outdoor Temp' >> 11.9 °C
+[17:47:58.693][S][sensor]: 'ODU Coil Temp' >> 11.4 °C
+[17:47:58.873][S][text_sensor]: 'IDU Manufacture Date' >> 'June 2004'
+[17:47:58.874][S][text_sensor]: 'ODU Manufacture Date' >> 'June 2004'
+[17:47:59.783][D][InfinitESP:1097]: ODU 3E02 write seen (stage cmd, not stored): 00
+[17:47:59.822][D][InfinitESP:1097]: ODU 3E02 write seen (stage cmd, not stored): 00
+[17:47:59.946][S][sensor]: 'ODU Stage' >> 0.0 
+[17:48:00.599][I][InfinitESP:280]: STATS rx_bytes=13511 tx_bytes=234 rx_frames=690 tx_frames=18 crc_fail=10 crc_ok=98.57% stale=1 ingress_drop=147 resync=10 uart_hwm=37 overflow_evts=0 reply_exp=0 reply_got=0 reply_timeout=0 poll_pending=0 poll_drop=0 tx_flush_max=3ms loop_max=6ms inter_frame=8..1931ms
+[17:48:01.849][D][InfinitESP:1810]: Polling thermostat 3B05 for metric-units (as 93)
+[17:48:02.105][S][sensor]: 'WiFi Signal' >> -64 dBm
+[17:48:02.602][D][InfinitESP:905]: IDU 0306: blower_rpm=531
+[17:48:02.642][S][text_sensor]: 'IDU Manufacture Date' >> 'July 2004'
+[17:48:02.642][S][sensor]: 'Blower RPM' >> 531.0 RPM
+[17:48:02.749][D][InfinitESP:910]: IDU 0316: airflow_cfm=525 elec_heat=0
+[17:48:02.803][S][sensor]: 'Airflow CFM' >> 525.0 ft³/min
+[17:48:02.803][S][sensor]: 'IDU Static Pressure' >> 0.000 inH₂O
+[17:48:02.803][S][sensor]: 'IDU Heat Stage' >> 0.0 
+[17:48:05.002][S][sensor]: 'ODU Outdoor Temp' >> 11.9 °C
+[17:48:05.002][S][sensor]: 'ODU Coil Temp' >> 11.4 °C
+[17:48:05.115][S][text_sensor]: 'IDU Manufacture Date' >> 'June 2004'
+[17:48:05.116][S][text_sensor]: 'ODU Manufacture Date' >> 'June 2004'
+[17:48:05.515][I][InfinitESP:280]: STATS rx_bytes=14294 tx_bytes=247 rx_frames=729 tx_frames=19 crc_fail=10 crc_ok=98.65% stale=1 ingress_drop=160 resync=10 uart_hwm=37 overflow_evts=0 reply_exp=0 reply_got=0 reply_timeout=0 poll_pending=0 poll_drop=0 tx_flush_max=3ms loop_max=6ms inter_frame=5..1710ms
+[17:48:06.036][D][InfinitESP:1097]: ODU 3E02 write seen (stage cmd, not stored): 00
+[17:48:06.073][D][InfinitESP:1097]: ODU 3E02 write seen (stage cmd, not stored): 00
+[17:48:06.181][S][sensor]: 'ODU Stage' >> 0.0 
+[17:48:06.783][D][InfinitESP:1810]: Polling thermostat 3B05 for metric-units (as 93)
+[17:48:08.851][D][InfinitESP:905]: IDU 0306: blower_rpm=538
+[17:48:08.893][S][text_sensor]: 'IDU Manufacture Date' >> 'July 2004'
+[17:48:08.893][S][sensor]: 'Blower RPM' >> 538.0 RPM
+[17:48:08.973][D][InfinitESP:910]: IDU 0316: airflow_cfm=525 elec_heat=0
+[17:48:09.099][S][sensor]: 'Airflow CFM' >> 525.0 ft³/min
+[17:48:09.100][S][sensor]: 'IDU Static Pressure' >> 0.000 inH₂O
+[17:48:09.100][S][sensor]: 'IDU Heat Stage' >> 0.0 
+[17:48:10.532][I][InfinitESP:280]: STATS rx_bytes=15044 tx_bytes=260 rx_frames=767 tx_frames=20 crc_fail=10 crc_ok=98.71% stale=1 ingress_drop=168 resync=10 uart_hwm=37 overflow_evts=0 reply_exp=0 reply_got=0 reply_timeout=0 poll_pending=0 poll_drop=0 tx_flush_max=3ms loop_max=6ms inter_frame=7..972ms
+[17:48:11.251][S][sensor]: 'ODU Outdoor Temp' >> 11.9 °C
+[17:48:11.251][S][sensor]: 'ODU Coil Temp' >> 11.4 °C
+[17:48:11.380][S][text_sensor]: 'IDU Manufacture Date' >> 'June 2004'
+[17:48:11.381][S][text_sensor]: 'ODU Manufacture Date' >> 'June 2004'

@@ -1,0 +1,15 @@
+secrets.yaml
+.esphome/
+**/.esphome/
+.DS_Store
+*.bin
+captures/*.json
+.venv/
+
+# Real equipment serials, used by tools/mask_serials.py
+tools/.serials
+captures/writes-*.jsonl
+
+# Local network values and private Claude context
+local.env
+CLAUDE.local.md

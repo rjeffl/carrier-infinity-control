@@ -1,0 +1,163 @@
+# Carrier Infinity ABCD bus bridge: InfinitESP on a Waveshare ESP32-S3-Relay-1CH.
+# Adapted from nebulous/infinitesp's infinitesp.yaml, Copyright (c) 2022 nebulous,
+# MIT license. See THIRD_PARTY_NOTICES.md.
+#
+# EXAMPLE: a sanitized snapshot of the production config (2026-11-30). The live
+#   copy is kept with the Home Assistant config and maintained in ESPHome Device
+#   Builder; refresh this file when it changes. Fill in secrets.yaml from
+#   secrets.yaml.example. See docs/setup.md and docs/test-plan.md.
+#
+# Test stages: change `sam_address` in the infinitesp: block.
+#   Stage 3, passive (0): reads only, polling as 0x93. Writes are refused.
+#   Stage 4, SAM (0x92): enables writes. Recommission the thermostat first
+#                        (ADVANCED -> Install).
+#
+# Debug:  nc carrier-infinity.local 23     (SAM ASCII protocol: REPORT?, MODE?, Z1RT?)
+#         nc carrier-infinity.local 2373   (JSONL bus capture with credentials and serials removed)
+
+substitutions:
+  name: carrier-infinity
+  friendly_name: Carrier Infinity
+  rs485_tx_pin: GPIO17   # Bench-confirmed 2026-11-28
+  rs485_de_pin: GPIO21   # RS485 driver enable, active high. Bench-confirmed 2026-11-28
+  rs485_rx_pin: GPIO18
+  # Pinned to the InfinitESP commit current at the time of writing (2026-11-24).
+  # Change this deliberately when you want to upgrade.
+  infinitesp_ref: 8c36236719dc722e8629f1b559d99ff425579c88
+  uart_link_ref: 9c45e71b2f80982463045a089f944617f835a49b
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    version: recommended
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  baud_rate: 0
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome   # Uses the api encryption key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${name}-fallback"
+    password: !secret fallback_password
+
+captive_portal:
+
+time:
+  - platform: homeassistant
+    id: homeassistant_time
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/nebulous/esphome-uart-link
+      ref: ${uart_link_ref}
+  - source:
+      type: git
+      url: https://github.com/nebulous/infinitesp
+      ref: ${infinitesp_ref}
+    components: [infinitesp, sam_ascii, bus_jsonl]   # add uart_rmtx only if you switch to the fallback below
+
+# --- RS485 UART ---
+# GPIO21 is the transceiver's driver enable (DE, active high); direction is NOT automatic.
+# flow_control_pin is REQUIRED: if GPIO21 floats, the driver turns on and jams the bus
+# (this raised a critical error on the wall control during Stage 2, 2026-11-28).
+# The uart_rmtx block below is a fallback only, and it does not drive GPIO21.
+uart:
+  id: bus_uart
+  tx_pin: ${rs485_tx_pin}
+  rx_pin: ${rs485_rx_pin}
+  baud_rate: 38400
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 4096
+  flow_control_pin: ${rs485_de_pin}
+
+# uart_rmtx:
+#   - id: bus_uart
+#     tx_pin: ${rs485_tx_pin}
+#     rx_pin: ${rs485_rx_pin}
+#     baud_rate: 38400
+#     data_bits: 8
+#     parity: NONE
+#     stop_bits: 1
+#     rx_buffer_size: 4096
+#     sub_bits: 3
+
+uart_tcp_server:
+  - id: ascii_uart
+    port: 23
+    max_clients: 4
+    client_mode: fanout
+    idle_timeout: 300s
+  - id: jsonl_uart
+    port: 2373
+    max_clients: 4
+    client_mode: fanout
+    idle_timeout: 300s
+    rx_buffer_size: 1024
+    tx_buffer_size: 2048
+
+sam_ascii:
+  id: sam_ascii_server
+  infinitesp_id: infinitesp_hub
+  uart_id: ascii_uart
+  raw_writes: true        # Needed for REG! writes to row 3003 on -06 firmware. Set false to block REG!.
+
+bus_jsonl:
+  infinitesp_id: infinitesp_hub
+  uart_id: jsonl_uart
+
+infinitesp:
+  id: infinitesp_hub
+  uart_id: bus_uart
+  sam_address: 0x92       # Stage 4: SAM emulation (writes). Set 0 to return to passive (Stage 3).
+  # This system's outdoor unit answers at 0x0E, outside the usual 0x5x range,
+  # so class matching would miss it (Stage 2 capture, 2026-11-28). Read-only addressing.
+  odu_address: 0x0E
+  # Never enable zone_controller_address (0x60) or nim_address (0x80) unless
+  # the system really has that hardware wired. See the InfinitESP README.
+
+climate:
+  - platform: infinitesp
+    infinitesp_id: infinitesp_hub
+    name: "Zone 1"
+    zone: 1
+
+select:
+  - platform: infinitesp
+    infinitesp_id: infinitesp_hub
+    name: "Displayed Zone"
+    type: displayed_zone
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+    entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: "Restart"
+    entity_category: config
+  - platform: safe_mode
+    name: "Safe Mode"
+    entity_category: config
