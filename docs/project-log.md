@@ -2,6 +2,10 @@
 
 Working state and handoff notes, newest at the top. The README holds the public overview; this file holds where the work stands. Network addresses are placeholders: see [setup.md](setup.md#local-values).
 
+## Handoff (2026-11-30): read timeouts
+
+About 1 in 5 `REG?` reads end with a bus-level `status: timeout` after more than 4 s. The HA integration now retries and hides it; the root cause is open. See [handoff-2026-11-30-read-timeouts.md](handoff-2026-11-30-read-timeouts.md).
+
 ## Status (2026-11-28)
 
 | Step | Status |
