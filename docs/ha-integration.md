@@ -26,7 +26,7 @@ On connect the board sends an ASCII-art banner. Skip any line that doesn't start
 ```
 - `status` is `ok`, `timeout` or `refused` (with `code`).
 - `data` is the **full row** in hex, with no table/row echo. Row 3003 is 128 bytes; row 3120 is 20 bytes.
-- The reply takes about 50–300 ms. Allow 4 s.
+- The reply takes about 50–300 ms. If the thermostat doesn't answer, the board retries once and then sends `status: timeout`, about 2 s after the request. Allow 5 s. (Before the `local-fixes` firmware, the board sent no retry and took 5 s to report a timeout. See [handoff-2026-11-30-read-timeouts.md](handoff-2026-11-30-read-timeouts.md).)
 
 **Write:** send `REG! 3003 <256 hex chars>`.
 ```

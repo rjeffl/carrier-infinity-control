@@ -2,7 +2,7 @@
 
 ## InfinitESP
 
-`firmware/esphome/carrier-infinity.example.yaml` is adapted from `infinitesp.yaml` in [InfinitESP](https://github.com/nebulous/infinitesp), which is distributed under the following license. The firmware also pulls InfinitESP and [esphome-uart-link](https://github.com/nebulous/esphome-uart-link) (MIT) as external components at build time; neither is copied into this repo.
+`firmware/esphome/carrier-infinity.example.yaml` is adapted from `infinitesp.yaml` in [InfinitESP](https://github.com/nebulous/infinitesp), which is distributed under the following license. The firmware also pulls InfinitESP (from the fork [rjeffl/infinitesp](https://github.com/rjeffl/infinitesp), branch `local-fixes`) and [esphome-uart-link](https://github.com/nebulous/esphome-uart-link) (MIT) as external components at build time; neither is copied into this repo.
 
 ```
 MIT License

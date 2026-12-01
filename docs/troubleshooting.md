@@ -40,7 +40,7 @@ InfinitESP's `fault_history` reads thermostat table 0x42, which UID/UIZ controls
 | `REG: NAK PROT` / `NAK REDACTED` | Protected row | Not writable through InfinitESP |
 | `"status":"refused","code":4` | The table doesn't exist on this device | |
 | `"status":"refused","code":10` | The row exists but the device won't serve it to a bus client | |
-| `"status":"timeout"` | No reply. The bus drops some replies normally | Retry |
+| `"status":"timeout"` | No reply after the board's own retry, about 2 s after the request. Rare on the `local-fixes` firmware. On upstream InfinitESP it took 5 s and hit about 1 in 8 reads ([handoff-2026-11-30-read-timeouts.md](handoff-2026-11-30-read-timeouts.md)) | Retry |
 
 **A write gets `noack`, or the board retries 2–3 times.**
 Writes took up to 3 attempts and about 20 s here. Allow 40 s, then retry the whole read-modify-write. Trust the `readback`, not the ACK.

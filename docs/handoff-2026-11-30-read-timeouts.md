@@ -2,6 +2,31 @@
 
 Start here in a new session. Read `CLAUDE.md`, `README.md`, `docs/project-log.md` and `docs/ha-integration.md` first. Network addresses are placeholders: see [setup.md](setup.md#local-values).
 
+## Resolution (2026-12-01)
+
+**Fixed in firmware.** The cause was a scheduling bug in InfinitESP, not the thermostat, the network or the RS485 turnaround.
+
+**Cause.** `loop()` in `infinitesp.cpp` keeps each of its pollers out of a loop pass in which another one has already sent. The `REG?` sender, `diag_service_()`, runs last and had no such check. It also reused a bus-idle value computed at the top of the pass, before the pollers ran. So a `REG?` read could go out about 4 ms behind the board's own 3-second poll from 0x92 (a read of 3B02 or 3B03), and the thermostat answered at most one of the two. Upstream's own comment on the slow poll describes the same failure.
+
+**Answers to the questions below:**
+1. **Bus timeout and retries:** before the fix, each `REG?` was sent once, with no retry, against a fixed 5000 ms deadline (`POLL_REPLY_TIMEOUT_MS`, a compiled-in constant). That is why the `status: timeout` reply came after more than 4 s and why a second `REG?` got `NAK BUSY` meanwhile.
+2. **Why the thermostat didn't answer:** in an 8-minute capture on port 2373, 4 of 34 `REG?` reads got no reply. 3 of them went out 4 ms after a 0x92 poll. The fourth went out alone, 66 ms into the thermostat's own burst of reads to the outdoor unit, and looks like a collision.
+3. **RS485 turnaround:** not the cause. `transmit_frame_()` waits for the frame to finish sending, then drops DE at once. Replies arrive in about 11–20 ms.
+4. **A fix in the YAML:** there was none, so the fix is a source patch. It lives in the fork [rjeffl/infinitesp](https://github.com/rjeffl/infinitesp), branch `local-fixes` (commit `c0e1153`, on upstream `8c36236`):
+   - `diag_service_()` re-checks the 200 ms post-transmit busy window before the `REG?` send, the `REG!` write drain and `SCAN?` probes.
+   - `REG?` gets its own 1000 ms per-try deadline and one bus retry. `POLL_REPLY_TIMEOUT_MS` stays 5000 ms for the other pollers.
+5. **Doc update:** done in [ha-integration.md](ha-integration.md#port-23-protocol) and [troubleshooting.md](troubleshooting.md).
+
+**Result.** After installing the fork, an 8-minute capture showed 32 of 32 `REG?` reads answered, none sent within 200 ms of the board's previous frame (the closest was 204 ms), and no bus retries. The retry path has not been exercised on the bus yet.
+
+**Production config.** The device config on the HA server now pulls InfinitESP from the fork, and [carrier-infinity.example.yaml](../firmware/esphome/carrier-infinity.example.yaml) matches it. To upgrade InfinitESP, rebase `local-fixes` onto a newer upstream commit, re-pin `infinitesp_ref`, rebuild, and repeat the capture.
+
+**Still open:**
+- The HA integration (`carrier_infinity_06`) can lower its 10 s read timeout. A failed read now reports `status: timeout` after about 2 s.
+- Report the bug upstream at nebulous/infinitesp with the capture evidence. If upstream fixes it, go back to pinning upstream.
+
+The original handoff follows.
+
 ## Problem
 
 About 1 in 5 `REG? 3003` / `REG? 3120` reads from the board (`$INFINITY_HOST`, port 23, SAM at 0x93) fail. Both rows are affected about equally. Port 23 docs say a reply takes 50–300 ms. The failed reads instead end with the board's own bus-level failure:
