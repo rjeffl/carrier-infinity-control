@@ -4,7 +4,7 @@ Working state and handoff notes, newest at the top. The README holds the public 
 
 ## Read timeouts fixed (2026-12-01)
 
-About 1 in 5 `REG?` reads used to end with a bus-level `status: timeout` after about 5 s. The cause was an InfinitESP scheduling bug: a `REG?` read could go out a few ms behind the board's own poll, and the thermostat answered only one of them. The board now builds InfinitESP from the fork [rjeffl/infinitesp](https://github.com/rjeffl/infinitesp), branch `local-fixes`, which fixes that and gives `REG?` a 1 s timeout with one retry. A capture after the install showed 32 of 32 reads answered. Still to do: lower the HA integration's 10 s read timeout, and report the bug upstream. See [handoff-2026-11-30-read-timeouts.md](handoff-2026-11-30-read-timeouts.md#resolution-2026-12-01).
+About 1 in 5 `REG?` reads used to end with a bus-level `status: timeout` after about 5 s. The cause was an InfinitESP scheduling bug: a `REG?` read could go out a few ms behind the board's own poll, and the thermostat answered only one of them. The board now builds InfinitESP from the fork [rjeffl/infinitesp](https://github.com/rjeffl/infinitesp), branch `local-fixes`, which fixes that and gives `REG?` a 1 s timeout with one retry. A capture after the install showed 32 of 32 reads answered, and a short run of `tools/reg_monitor.py` caught one bus retry that worked. Still to do: a 24 h monitor run, then a lower read timeout in the HA integration and the upstream issue, which is on hold until the run passes. See [handoff-2026-11-30-read-timeouts.md](handoff-2026-11-30-read-timeouts.md#resolution-2026-12-01).
 
 ## Status (2026-11-28)
 

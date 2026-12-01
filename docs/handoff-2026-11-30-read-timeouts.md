@@ -17,13 +17,16 @@ Start here in a new session. Read `CLAUDE.md`, `README.md`, `docs/project-log.md
    - `REG?` gets its own 1000 ms per-try deadline and one bus retry. `POLL_REPLY_TIMEOUT_MS` stays 5000 ms for the other pollers.
 5. **Doc update:** done in [ha-integration.md](ha-integration.md#port-23-protocol) and [troubleshooting.md](troubleshooting.md).
 
-**Result.** After installing the fork, an 8-minute capture showed 32 of 32 `REG?` reads answered, none sent within 200 ms of the board's previous frame (the closest was 204 ms), and no bus retries. The retry path has not been exercised on the bus yet.
+**Result.** After installing the fork, an 8-minute capture showed 32 of 32 `REG?` reads answered, none sent within 200 ms of the board's previous frame (the closest was 204 ms), and no bus retries.
 
 **Production config.** The device config on the HA server now pulls InfinitESP from the fork, and [carrier-infinity.example.yaml](../firmware/esphome/carrier-infinity.example.yaml) matches it. To upgrade InfinitESP, rebase `local-fixes` onto a newer upstream commit, re-pin `infinitesp_ref`, rebuild, and repeat the capture.
 
+**Retry seen.** A 2-minute run of `tools/reg_monitor.py` on 2026-12-01 caught one bus retry. A `REG? 3003` went out 2.1 s after the board's last frame, while the thermostat was re-sending a read of furnace row 0306, and got no reply. The board re-sent it 1.3 s later, 207 ms after its own 3B02 poll, and the thermostat answered in 54 ms. So the retry works, and this kind of miss, a collision with the thermostat's own traffic, is the one the retry is for.
+
 **Still open:**
-- The HA integration (`carrier_infinity_06`) can lower its 10 s read timeout. A failed read now reports `status: timeout` after about 2 s.
-- Report the bug upstream at nebulous/infinitesp with the capture evidence. If upstream fixes it, go back to pinning upstream.
+- **Monitor for 24 h.** Run `tools/reg_monitor.py` on the HA host. It only listens on port 2373, so it can run while the integration polls. The steps, the reasons for 24 h, and the pass criteria are in ww-home-assistant `docs/open-issues.md`, item 23.
+- **After it passes:** the HA integration (`carrier_infinity_06`) can lower its 10 s read timeout. A failed read now reports `status: timeout` after about 2 s.
+- **Upstream issue: on hold until the monitor run passes.** The draft is [upstream-issue-reg-timeouts-draft.md](upstream-issue-reg-timeouts-draft.md). Add the 24 h totals and the retry example before posting. If upstream fixes the bug, go back to pinning upstream.
 
 The original handoff follows.
 

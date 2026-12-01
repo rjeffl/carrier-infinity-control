@@ -13,3 +13,6 @@ captures/writes-*.jsonl
 # Local network values and private Claude context
 local.env
 CLAUDE.local.md
+
+# reg_monitor.py runs (bus frames, kept local)
+captures/monitor/
