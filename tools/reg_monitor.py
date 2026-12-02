@@ -24,6 +24,10 @@ Counts, for reads from 0x93 (the board's REG? and SCAN? seat):
                  the fix should keep this at 0
   min_gap_ms     the smallest gap seen between the board's previous frame and a read
   latency_ms     p50/p95/max reply time for answered reads
+  frames         bus frames received (0 for an hour means the stream was silent)
+  stalls         times the stream went silent for --stall-s seconds on an open
+                 connection; the monitor then reconnects
+  stall_s        seconds lost to stalls and disconnects (no frames received)
 
 Timing uses each frame's own timestamp. The port's timestamps jitter by a few
 ms, so treat gaps under about 10 ms as "back to back", not exact.
@@ -46,6 +50,11 @@ ANSWER_MS = 1200          # firmware per-try deadline is 1000 ms
 RETRY_MIN_MS, RETRY_MAX_MS = 900, 2500
 CLOSE_TX_MS = 200
 CONTEXT_BEFORE_MS, CONTEXT_AFTER_MS = 600, 1500
+STALL_S = 300
+
+
+class Stalled(Exception):
+    pass
 
 
 def frame_ms(f):
@@ -70,11 +79,17 @@ class Scorer:
 
     def reset(self):
         self.c = dict(reads=0, answered=0, missed=0, retries=0, retry_ok=0, final_miss=0,
-                      close_tx=0, min_gap_ms=None, disconnects=0)
+                      close_tx=0, min_gap_ms=None, disconnects=0, frames=0, stalls=0, stall_s=0)
         self.lat = []
+
+    def drop_open(self):
+        """Forget reads in flight when the stream breaks, so a gap isn't scored as misses."""
+        self.pending, self.closing, self.last_own_ms = [], [], None
+        self.recent.clear()
 
     def feed(self, f):
         t = f["_t"]
+        self.c["frames"] += 1
         self.recent.append(f)
         while self.recent and t - self.recent[0]["_t"] > CONTEXT_BEFORE_MS + CONTEXT_AFTER_MS + RETRY_MAX_MS:
             self.recent.popleft()
@@ -167,7 +182,7 @@ class Scorer:
         return out
 
 
-def run(host, hours, out_root):
+def run(host, hours, out_root, stall_s=STALL_S):
     run_dir = os.path.join(out_root, datetime.now().strftime("%Y%m%d-%H%M%S"))
     os.makedirs(run_dir, exist_ok=True)
     summary = open(os.path.join(run_dir, "summary.jsonl"), "a")
@@ -190,12 +205,20 @@ def run(host, hours, out_root):
         hour_start, hour_t = now_iso(), time.time()
 
     backoff = 2
+    last_data = None   # time of the last bytes received; None until the first connect
     while time.time() < deadline:
+        s = None
         try:
             s = socket.create_connection((host, 2373), timeout=10)
-            s.settimeout(30)
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+            s.settimeout(min(30, stall_s))
             backoff = 2
             buf = b""
+            if last_data is not None:
+                gap = time.time() - last_data
+                sc.c["stall_s"] += round(gap)
+                print(f"{now_iso()} reconnected after {gap:.0f} s without frames", flush=True)
+            last_data = time.time()
             while time.time() < deadline:
                 try:
                     d = s.recv(65536)
@@ -203,7 +226,10 @@ def run(host, hours, out_root):
                     d = None
                 if d == b"":
                     raise ConnectionError("closed by board")
+                if not d and time.time() - last_data >= stall_s:
+                    raise Stalled(f"no data for {time.time() - last_data:.0f} s")
                 if d:
+                    last_data = time.time()
                     buf += d
                     while b"\n" in buf:
                         line, buf = buf.split(b"\n", 1)
@@ -220,11 +246,21 @@ def run(host, hours, out_root):
                 if time.time() - hour_t >= 3600:
                     flush_hour()
             s.close()
+        except Stalled as e:
+            s.close()
+            sc.c["stalls"] += 1
+            sc.drop_open()
+            print(f"{now_iso()} stream stalled ({e}); reconnecting", flush=True)
         except (OSError, ConnectionError) as e:
+            if s:
+                s.close()
             sc.c["disconnects"] += 1
+            sc.drop_open()
             print(f"{now_iso()} connection lost ({e}); retrying in {backoff} s", flush=True)
             time.sleep(backoff)
             backoff = min(backoff * 2, 60)
+            if time.time() - hour_t >= 3600:
+                flush_hour()
         except KeyboardInterrupt:
             break
     flush_hour()
@@ -235,7 +271,8 @@ def run(host, hours, out_root):
 
 def combine(rows):
     rows = [r for r in rows if not r.get("final")]
-    keys = ("reads", "answered", "missed", "retries", "retry_ok", "final_miss", "close_tx", "disconnects")
+    keys = ("reads", "answered", "missed", "retries", "retry_ok", "final_miss", "close_tx", "disconnects",
+            "frames", "stalls", "stall_s")
     tot = {k: sum(r.get(k, 0) for r in rows) for k in keys}
     gaps = [r["min_gap_ms"] for r in rows if r.get("min_gap_ms") is not None]
     tot["min_gap_ms"] = min(gaps) if gaps else None
@@ -293,6 +330,8 @@ def main():
     ap.add_argument("--host", default=os.environ.get("INFINITY_HOST"))
     ap.add_argument("--hours", type=float, default=24)
     ap.add_argument("--out", default="captures/monitor")
+    ap.add_argument("--stall-s", type=float, default=STALL_S,
+                    help="reconnect after this many seconds with no frames (default %(default)s)")
     ap.add_argument("--summarize", metavar="RUN_DIR")
     ap.add_argument("--replay", metavar="JSONL", help="score a saved port-2373 capture instead of the live port")
     a = ap.parse_args()
@@ -304,7 +343,7 @@ def main():
         return
     if not a.host:
         sys.exit("set --host or $INFINITY_HOST")
-    run(a.host, a.hours, a.out)
+    run(a.host, a.hours, a.out, a.stall_s)
 
 
 if __name__ == "__main__":
