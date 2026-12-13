@@ -10,27 +10,32 @@ rjeffl/infinitesp `local-fixes` over a long run, and to catch a bus retry.
 
 HOST defaults to $INFINITY_HOST. Each run writes a folder under --out:
   summary.jsonl  one line per hour, plus a final line, with the counts below
-  events.jsonl   one line per miss or retry, with the bus frames around it
+  events.jsonl   one line per miss, retry or close_tx read, with the bus frames
+                 around it
 
 Counts, for reads from 0x93 (the board's REG? and SCAN? seat):
   reads          read frames sent from 0x93
   answered       reads that got a REPLY or EXCEPTION from their target within 1.2 s
   missed         reads with no answer
-  retries        reads re-sent to the same target and row 0.9-2.5 s after a miss
-                 (the firmware's own bus retry, or a client retrying)
+  retries        reads re-sent to the same target and row within 2.5 s of an
+                 unanswered one (the firmware's own bus retry, or a client's)
   retry_ok       retries that were answered
   final_miss     misses not followed by a retry (the board reports status: timeout)
   close_tx       reads sent within 200 ms of the board's previous frame (0x92/0x93);
-                 the fix should keep this at 0
+                 the fix should keep this at 0, on firmware that sends "ms"
   min_gap_ms     the smallest gap seen between the board's previous frame and a read
   latency_ms     p50/p95/max reply time for answered reads
   frames         bus frames received (0 for an hour means the stream was silent)
   stalls         times the stream went silent for --stall-s seconds on an open
                  connection; the monitor then reconnects
   stall_s        seconds lost to stalls and disconnects (no frames received)
+  ts_only        frames with no "ms" field; if this isn't 0, don't trust close_tx,
+                 min_gap_ms, latency_ms.max or a retry's after_ms
 
-Timing uses each frame's own timestamp. The port's timestamps jitter by a few
-ms, so treat gaps under about 10 ms as "back to back", not exact.
+Timing uses each frame's "ms" field (the board's millis()). Firmware older than
+the bus_jsonl timestamp fix sends only "ts", which is off by up to several
+hundred ms across a second boundary: the first frame of each second is always
+stamped .000. The monitor falls back to "ts" there and counts ts_only.
 
 Output stays under captures/, which is gitignored for these files. Frames on
 port 2373 already have serials and credentials removed.
@@ -47,10 +52,10 @@ from datetime import datetime, timezone
 
 OWN = {"92", "93"}
 ANSWER_MS = 1200          # firmware per-try deadline is 1000 ms
-RETRY_MIN_MS, RETRY_MAX_MS = 900, 2500
+RETRY_MAX_MS = 2500
 CLOSE_TX_MS = 200
 CONTEXT_BEFORE_MS, CONTEXT_AFTER_MS = 600, 1500
-STALL_S = 300
+STALL_S = 60               # the bus carries several frames a second
 
 
 class Stalled(Exception):
@@ -58,10 +63,12 @@ class Stalled(Exception):
 
 
 def frame_ms(f):
+    if f.get("ms") is not None:
+        return f["ms"]
     t = f.get("ts")
     if isinstance(t, str):
-        return int(datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp() * 1000)
-    return f.get("ms")
+        return round(datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp() * 1000)
+    return None
 
 
 def now_iso():
@@ -74,31 +81,40 @@ class Scorer:
         self.recent = deque()          # frames within the context window
         self.pending = []              # reads awaiting an answer
         self.closing = []              # misses waiting for after-context / a retry
+        self.close = []                # close_tx reads waiting for after-context
         self.last_own_ms = None
+        self.last_t = None
         self.reset()
 
     def reset(self):
         self.c = dict(reads=0, answered=0, missed=0, retries=0, retry_ok=0, final_miss=0,
-                      close_tx=0, min_gap_ms=None, disconnects=0, frames=0, stalls=0, stall_s=0)
+                      close_tx=0, min_gap_ms=None, disconnects=0, frames=0, stalls=0, stall_s=0, ts_only=0)
         self.lat = []
 
     def drop_open(self):
         """Forget reads in flight when the stream breaks, so a gap isn't scored as misses."""
-        self.pending, self.closing, self.last_own_ms = [], [], None
+        self.pending, self.closing, self.close = [], [], []
+        self.last_own_ms = self.last_t = None
         self.recent.clear()
 
     def feed(self, f):
         t = f["_t"]
+        if self.last_t is not None and t < self.last_t - 1000:
+            self.drop_open()           # the board rebooted, or its clock wrapped or stepped
+        self.last_t = t
         self.c["frames"] += 1
+        if f.get("ms") is None:
+            self.c["ts_only"] += 1
         self.recent.append(f)
         while self.recent and t - self.recent[0]["_t"] > CONTEXT_BEFORE_MS + CONTEXT_AFTER_MS + RETRY_MAX_MS:
             self.recent.popleft()
 
         src, dst, func, reg = f.get("src"), f.get("dst"), f.get("func"), f.get("reg")
 
-        # An answer to a pending read.
+        # An answer to a pending read: the newest one, since the board has
+        # given up on any earlier read by the time it sends another.
         if dst == "93" and func in ("06", "15"):
-            for p in self.pending:
+            for p in reversed(self.pending):
                 if p["dst"] == src and (p["reg"] == reg or func == "15"):
                     p["answered_ms"] = t
                     break
@@ -111,16 +127,16 @@ class Scorer:
                 self.c["min_gap_ms"] = gap if self.c["min_gap_ms"] is None else min(self.c["min_gap_ms"], gap)
                 if gap < CLOSE_TX_MS:
                     self.c["close_tx"] += 1
-            # A read still pending here, 0.9 s or more old and unanswered, is
-            # already a miss: the firmware retries at its 1 s deadline.
+            # A read still pending for the same row is already a miss: the board
+            # runs one REG? at a time, so it re-sends only after giving up.
             for p in list(self.pending):
-                if p["answered_ms"] is None and p["dst"] == dst and p["reg"] == reg and t - p["t"] >= RETRY_MIN_MS:
+                if p["dst"] == dst and p["reg"] == reg:
                     self.pending.remove(p)
                     self.c["missed"] += 1
                     self.closing.append(p)
             retry_of = None
             for m in self.closing:
-                if m["dst"] == dst and m["reg"] == reg and RETRY_MIN_MS <= t - m["t"] <= RETRY_MAX_MS and not m.get("retry"):
+                if m["dst"] == dst and m["reg"] == reg and t - m["t"] <= RETRY_MAX_MS and not m.get("retry"):
                     retry_of = m
                     break
             p = dict(t=t, dst=dst, reg=reg, gap=gap, retry_of=retry_of, answered_ms=None, ts=f.get("ts"))
@@ -128,6 +144,8 @@ class Scorer:
                 retry_of["retry"] = p
                 self.c["retries"] += 1
             self.pending.append(p)
+            if gap is not None and gap < CLOSE_TX_MS:
+                self.close.append(p)
 
         if src in OWN:
             self.last_own_ms = t
@@ -160,9 +178,17 @@ class Scorer:
             self.write_event(m)
         self.closing = keep
 
-    def write_event(self, m):
+        keep = []
+        for p in self.close:
+            if t < p["t"] + CONTEXT_AFTER_MS:
+                keep.append(p)
+            else:
+                self.write_event(p, "close_tx")
+        self.close = keep
+
+    def write_event(self, m, kind=None):
         r = m.get("retry")
-        kind = "retry_of_miss" if r else ("miss_after_retry" if m["retry_of"] else "final_miss")
+        kind = kind or ("retry_of_miss" if r else "miss_after_retry" if m["retry_of"] else "final_miss")
         lo, hi = m["t"] - CONTEXT_BEFORE_MS, m["t"] + CONTEXT_AFTER_MS
         if r:
             hi = max(hi, r["t"] + ANSWER_MS)
@@ -170,7 +196,7 @@ class Scorer:
         ev = dict(kind=kind, ts=m["ts"], dst=m["dst"], reg=m["reg"], gap_from_own_tx_ms=m["gap"],
                   retry=None if not r else dict(ts=r["ts"], after_ms=r["t"] - m["t"],
                                                 answered=r["answered_ms"] is not None),
-                  context=ctx)
+                  answered=m["answered_ms"] is not None, context=ctx)
         self.events.write(json.dumps(ev) + "\n")
         self.events.flush()
 
@@ -213,6 +239,7 @@ def run(host, hours, out_root, stall_s=STALL_S):
             s.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
             s.settimeout(min(30, stall_s))
             backoff = 2
+            connected = time.time()
             buf = b""
             if last_data is not None:
                 gap = time.time() - last_data
@@ -227,7 +254,8 @@ def run(host, hours, out_root, stall_s=STALL_S):
                 if d == b"":
                     raise ConnectionError("closed by board")
                 if not d and time.time() - last_data >= stall_s:
-                    raise Stalled(f"no data for {time.time() - last_data:.0f} s")
+                    raise Stalled(f"no data for {time.time() - last_data:.0f} s, "
+                                  f"{last_data - connected:.0f} s after connecting")
                 if d:
                     last_data = time.time()
                     buf += d
@@ -272,7 +300,7 @@ def run(host, hours, out_root, stall_s=STALL_S):
 def combine(rows):
     rows = [r for r in rows if not r.get("final")]
     keys = ("reads", "answered", "missed", "retries", "retry_ok", "final_miss", "close_tx", "disconnects",
-            "frames", "stalls", "stall_s")
+            "frames", "stalls", "stall_s", "ts_only")
     tot = {k: sum(r.get(k, 0) for r in rows) for k in keys}
     gaps = [r["min_gap_ms"] for r in rows if r.get("min_gap_ms") is not None]
     tot["min_gap_ms"] = min(gaps) if gaps else None

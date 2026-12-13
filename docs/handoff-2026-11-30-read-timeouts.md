@@ -25,6 +25,7 @@ Start here in a new session. Read `CLAUDE.md`, `README.md`, `docs/project-log.md
 
 **Still open:**
 - **Monitor for 24 h.** Run `tools/reg_monitor.py` on the HA host. It only listens on port 2373, so it can run while the integration polls. The steps, the reasons for 24 h, and the pass criteria are in ww-home-assistant `docs/open-issues.md`, item 23.
+- **Monitor status (2026-12-13):** two 24 h runs, no pass yet. The second failed on `close_tx` (34 reads stamped within 200 ms of the board's previous frame) and showed retries sooner than the 1 s timeout allows. Both look like timestamp errors, not faults in the fix: `bus_jsonl` stamped the first frame of each second `.000` however late it came, so gaps across a second boundary were off by hundreds of ms. The fork's `bus_jsonl` fix adds an exact `ms` field, and `reg_monitor.py` now uses it. The run has to be repeated once that firmware is flashed.
 - **After it passes:** the HA integration (`carrier_infinity_06`) can lower its 10 s read timeout. A failed read now reports `status: timeout` after about 2 s.
 - **Upstream issue: on hold until the monitor run passes.** The draft is [upstream-issue-reg-timeouts-draft.md](upstream-issue-reg-timeouts-draft.md). Add the 24 h totals and the retry example before posting. If upstream fixes the bug, go back to pinning upstream.
 
