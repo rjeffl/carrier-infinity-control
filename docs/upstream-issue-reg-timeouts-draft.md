@@ -59,8 +59,6 @@ A listener on port 2373 scored every `REG?` read from 0x93 for 24 hours (2026-12
 
 Retry example: a `REG? 3003` went out 2.1 s after the board's last frame, while the thermostat was re-sending a read of furnace row 0306, and got no reply. The board re-sent it 1.3 s later, 207 ms after its own 3B02 poll, and the thermostat answered in 54 ms. The one read that failed both tries went out, with its retry, while the thermostat was polling the outdoor unit and the furnace.
 
-To time this run I also had to fix `bus_jsonl`, which stamps the first frame of each second `.000` however late it arrives; I'll send that as a separate PR.
-
 ## Patch
 
 Commit [`c0e1153`](https://github.com/rjeffl/infinitesp/commit/c0e1153caae70542c85d318e0b331fd77931ace4) on `8c36236`, in `infinitesp.cpp` and `infinitesp.h`. It also rebases without conflicts onto current `main` (`e00dbd2`).
@@ -69,3 +67,5 @@ Commit [`c0e1153`](https://github.com/rjeffl/infinitesp/commit/c0e1153caae70542c
 2. Give `REG?` its own 1000 ms per-try deadline (`DIAG_READ_TIMEOUT_MS`) and one bus retry (`DIAG_READ_ATTEMPTS = 2`). `POLL_REPLY_TIMEOUT_MS` stays at 5000 ms, because the pollers' miss counting uses it. With this change, a read that gets no reply reports `status: timeout` after about 2 s instead of 5 s.
 
 Part 1 fixes the lost replies. Part 2 is optional: it covers the occasional collision with the thermostat's own traffic (30 a day here, 29 recovered) and makes a miss cheaper for the client. I'm happy to open a PR with either part or both.
+
+Separately, timing the 24-hour run needed a fix to `bus_jsonl`, which stamps the first frame of each second `.000` however late in that second it arrives, so gaps across a second boundary can be off by hundreds of ms. It's a separate bug and only affects the port 2373 timestamps. The fix is commit [`31a337d`](https://github.com/rjeffl/infinitesp/commit/31a337de93e78b04e6ba0cd59a3815d81376f8c3) on the fork; I can send it as its own PR.
