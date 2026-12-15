@@ -39,7 +39,7 @@ The one final miss (row 3003): the read and its retry 1,052 ms later both went o
 
 **Still open:**
 - **HA integration:** deploy `carrier_infinity_06` 0.1.4 (read timeout 10 s to 5 s). A failed read now reports `status: timeout` after about 2 s. Steps are in ww-home-assistant issue 23.
-- **Upstream issue: ready to post, after the operator's OK.** The draft, [upstream-issue-reg-timeouts-draft.md](upstream-issue-reg-timeouts-draft.md), now has the 24 h totals and the retry example. If upstream fixes the bug, go back to pinning upstream.
+- **Upstream issue: posted 2026-12-15** as [nebulous/infinitesp#70](https://github.com/nebulous/infinitesp/issues/70) (text in [upstream-issue-reg-timeouts-draft.md](upstream-issue-reg-timeouts-draft.md)). The class-gate fix is [nebulous/infinitesp#71](https://github.com/nebulous/infinitesp/issues/71). Wait for the maintainer before opening PRs; the `bus_jsonl` fix can go as a PR without an issue. If upstream fixes the bugs, go back to pinning upstream.
 - **Port 2373 stalls** (capture only; port 23 and HA are unaffected): about 4 h after a client connects, the stream starts stopping at :07 and :37 past the hour. Next check is the board's WiFi logs at one of those times.
 
 The original handoff follows.

@@ -1,4 +1,4 @@
-<!-- Draft, not posted. Post after the operator's OK. Separate from upstream-issue-reg-timeouts-draft.md. -->
+<!-- Posted 2026-12-15 as https://github.com/nebulous/infinitesp/issues/71. Kept as the record of what was sent. -->
 
 **Title:** Class gate lets any class-0 source through, so an outdoor unit at 0x0E updates IDU entities
 

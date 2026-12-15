@@ -1,4 +1,4 @@
-<!-- Draft, not posted. The 24 h run passed 2026-12-15; post after the operator's OK. -->
+<!-- Posted 2026-12-15 as https://github.com/nebulous/infinitesp/issues/70. Kept as the record of what was sent. -->
 
 **Title:** `REG?` read can go out a few ms behind the board's own poll, and the reply is lost
 
