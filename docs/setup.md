@@ -44,7 +44,7 @@ This project was built with ESPHome 2026.11.1.
 
 ## Production firmware (InfinitESP)
 
-The production device runs [InfinitESP](https://github.com/nebulous/infinitesp), built from the fork [rjeffl/infinitesp](https://github.com/rjeffl/infinitesp) on branch `local-fixes`. The fork is upstream plus one fix that keeps `REG?` reads from timing out (see [handoff-2026-11-30-read-timeouts.md](handoff-2026-11-30-read-timeouts.md)). [`carrier-infinity.example.yaml`](../firmware/esphome/carrier-infinity.example.yaml) is a sanitized copy of its config. It uses the same `secrets.yaml` keys as the sniffer. Change `odu_address` to match your outdoor unit, and read [test-plan.md](test-plan.md) Stages 3 and 4 before setting `sam_address`.
+The production device runs [InfinitESP](https://github.com/nebulous/infinitesp), built from the fork [rjeffl/infinitesp](https://github.com/rjeffl/infinitesp) on branch `local-fixes`. The fork is upstream plus three fixes: `REG?` reads no longer time out ([handoff-2026-11-30-read-timeouts.md](handoff-2026-11-30-read-timeouts.md)), the bus capture on port 2373 carries exact `ms` timestamps, and an outdoor unit at a class-0 address such as 0x0E no longer updates class-matched entities. [`carrier-infinity.example.yaml`](../firmware/esphome/carrier-infinity.example.yaml) is a sanitized copy of its config. It uses the same `secrets.yaml` keys as the sniffer. Change `odu_address` to match your outdoor unit, and read [test-plan.md](test-plan.md) Stages 3 and 4 before setting `sam_address`.
 
 ```bash
 .venv/bin/esphome run firmware/esphome/carrier-infinity.example.yaml --device $INFINITY_HOST

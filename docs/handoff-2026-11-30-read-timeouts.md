@@ -23,11 +23,24 @@ Start here in a new session. Read `CLAUDE.md`, `README.md`, `docs/project-log.md
 
 **Retry seen.** A 2-minute run of `tools/reg_monitor.py` on 2026-12-01 caught one bus retry. A `REG? 3003` went out 2.1 s after the board's last frame, while the thermostat was re-sending a read of furnace row 0306, and got no reply. The board re-sent it 1.3 s later, 207 ms after its own 3B02 poll, and the thermostat answered in 54 ms. So the retry works, and this kind of miss, a collision with the thermostat's own traffic, is the one the retry is for.
 
+**24 h monitor: passed (scored 2026-12-15).** The third run of `tools/reg_monitor.py`, 2026-12-13 18:34 to 2026-12-14 18:34 EST on firmware `31a337d`, met every pass criterion. The first two runs didn't count: in run 1 the capture stream stalled after 5.3 h, and in run 2 the `bus_jsonl` timestamp error made the timing figures wrong. Full history, procedure and criteria are in ww-home-assistant `docs/carrier-infinity-monitor-runs.md` (issue 23 in `docs/open-issues.md`).
+
+| Measure | Run 3 | Pass criterion |
+|---|---|---|
+| `REG?` reads | 5,569 (5,538 answered first time) | |
+| `close_tx` (sent within 200 ms of the board's previous frame) | 0 (closest 203 ms) | 0 |
+| Bus retries | 30, 29 answered (`retry_ok`) | most `retry_ok`; at least 3 |
+| Retry delay after the read | 1,021–1,331 ms | at least the 1 s timeout |
+| `final_miss` | 1 (0.018%) | under about 0.5% |
+| Disconnects / `ts_only` | 0 / 0 | low / 0 |
+| HA `stale_polls`, `last_error` | 0, null all day (longest poll gap 33.8 s) | few or none |
+
+The one final miss (row 3003): the read and its retry 1,052 ms later both went out while the thermostat was polling the outdoor unit and furnace, and it answered neither. The integration's own 1.5 s retry covered it.
+
 **Still open:**
-- **Monitor for 24 h.** Run `tools/reg_monitor.py` on the HA host. It only listens on port 2373, so it can run while the integration polls. The steps, the reasons for 24 h, and the pass criteria are in ww-home-assistant `docs/open-issues.md`, item 23.
-- **Monitor status (2026-12-13):** two 24 h runs, no pass yet. The second failed on `close_tx` (34 reads stamped within 200 ms of the board's previous frame) and showed retries sooner than the 1 s timeout allows. Both look like timestamp errors, not faults in the fix: `bus_jsonl` stamped the first frame of each second `.000` however late it came, so gaps across a second boundary were off by hundreds of ms. The fork's `bus_jsonl` fix adds an exact `ms` field, and `reg_monitor.py` now uses it. The run has to be repeated once that firmware is flashed.
-- **After it passes:** the HA integration (`carrier_infinity_06`) can lower its 10 s read timeout. A failed read now reports `status: timeout` after about 2 s.
-- **Upstream issue: on hold until the monitor run passes.** The draft is [upstream-issue-reg-timeouts-draft.md](upstream-issue-reg-timeouts-draft.md). Add the 24 h totals and the retry example before posting. If upstream fixes the bug, go back to pinning upstream.
+- **HA integration:** deploy `carrier_infinity_06` 0.1.4 (read timeout 10 s to 5 s). A failed read now reports `status: timeout` after about 2 s. Steps are in ww-home-assistant issue 23.
+- **Upstream issue: ready to post, after the operator's OK.** The draft, [upstream-issue-reg-timeouts-draft.md](upstream-issue-reg-timeouts-draft.md), now has the 24 h totals and the retry example. If upstream fixes the bug, go back to pinning upstream.
+- **Port 2373 stalls** (capture only; port 23 and HA are unaffected): about 4 h after a client connects, the stream starts stopping at :07 and :37 past the hour. Next check is the board's WiFi logs at one of those times.
 
 The original handoff follows.
 
